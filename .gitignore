@@ -1,0 +1,26 @@
+# Dependencies (游戏本身零依赖，仅 Node 测试可能安装)
+node_modules/
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Build output (当前无构建，预留)
+dist/
+build/
