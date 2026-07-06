@@ -89,7 +89,8 @@ neon_snake/
 │   ├── audio.js            # Web Audio 音效合成
 │   └── storage.js          # localStorage 读写
 ├── logic.test.mjs          # 纯逻辑自动化测试（Node 运行）
-├── package.json            # 仅声明 ESM，便于用 Node 跑测试
+├── package.json            # 项目元信息 · ESM 声明 · test 脚本
+├── LICENSE                 # MIT 许可证
 ├── 使用说明.md             # 详细使用说明
 └── 测试报告.md             # 测试报告
 ```
@@ -104,6 +105,8 @@ neon_snake/
 
 ```bash
 node logic.test.mjs
+# 或
+npm test
 ```
 
 预期输出：`通过 508 项, 失败 0 项`。
@@ -115,6 +118,12 @@ node logic.test.mjs
 兼容支持 Canvas 2D 与 Web Audio 的主流现代浏览器：**Chrome / Edge / Firefox / Safari** 近年版本。
 
 更多细节见 [使用说明.md](./使用说明.md) 与 [测试报告.md](./测试报告.md)。
+
+---
+
+## 📄 许可证
+
+本项目基于 [MIT](./LICENSE) 许可证开源，可自由使用、修改与分发。
 
 ---
 

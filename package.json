@@ -1,3 +1,20 @@
 {
-  "type": "module"
+  "name": "neon-snake",
+  "version": "1.0.0",
+  "description": "霓虹合成波（Synthwave）风格的网页版贪吃蛇小游戏 — HTML5 Canvas + 原生 JavaScript，零依赖、零构建。",
+  "type": "module",
+  "scripts": {
+    "test": "node logic.test.mjs"
+  },
+  "keywords": [
+    "snake",
+    "game",
+    "canvas",
+    "html5",
+    "javascript",
+    "neon",
+    "synthwave"
+  ],
+  "license": "MIT",
+  "private": true
 }
