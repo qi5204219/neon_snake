@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="霓虹街机风格的网页版贪吃蛇小游戏 — HTML5 Canvas + 原生 JavaScript" />
+  <title>NEON SNAKE · 霓虹贪吃蛇</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles/main.css" />
+</head>
+<body>
+  <!-- 背景氛围层：透视网格 + 渐变光晕 + 扫描线 -->
+  <div class="bg-layer" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow--cyan"></div>
+    <div class="bg-glow bg-glow--magenta"></div>
+    <div class="bg-scanlines"></div>
+  </div>
+
+  <main class="stage">
+    <!-- 顶部标题 -->
+    <header class="topbar">
+      <h1 class="logo">
+        <span class="logo__neon logo__neon--cyan">NEON</span>
+        <span class="logo__neon logo__neon--magenta">SNAKE</span>
+      </h1>
+      <p class="tagline">霓虹街机 · 贪吃蛇</p>
+    </header>
+
+    <!-- 计分面板 -->
+    <section class="scoreboard" aria-label="计分面板">
+      <div class="score-card">
+        <span class="score-card__label">SCORE</span>
+        <span class="score-card__value" id="scoreValue">0</span>
+      </div>
+      <div class="status-pill" id="statusPill" data-state="menu">
+        <span class="status-pill__dot"></span>
+        <span class="status-pill__text" id="statusText">准备就绪</span>
+      </div>
+      <div class="score-card score-card--hi">
+        <span class="score-card__label">HI-SCORE</span>
+        <span class="score-card__value" id="highScoreValue">0</span>
+      </div>
+    </section>
+
+    <!-- 游戏画布区 -->
+    <section class="board" aria-label="游戏区域">
+      <canvas id="gameCanvas" width="600" height="600" role="img" aria-label="贪吃蛇游戏画布"></canvas>
+
+      <!-- 欢迎 / 操作说明浮层 -->
+      <div class="overlay overlay--menu is-active" id="menuOverlay">
+        <div class="panel">
+          <h2 class="panel__title">欢迎来到 <span class="hl-cyan">NEON SNAKE</span></h2>
+          <p class="panel__subtitle">吃下霓虹果实，让蛇身不断生长，挑战你的历史最高分！</p>
+
+          <ul class="howto">
+            <li><span class="howto__keys"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></span> 或 <span class="howto__keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span> 控制方向</li>
+            <li><span class="howto__keys"><kbd>空格</kbd></span> 暂停 / 继续　·　<span class="howto__keys"><kbd>回车</kbd></span> 开始 / 重开</li>
+            <li>移动端：<b>滑动屏幕</b> 或使用底部方向键</li>
+            <li>撞墙或撞到自己即游戏结束</li>
+          </ul>
+
+          <div class="field">
+            <span class="field__label">难度</span>
+            <div class="difficulty" id="difficultyGroup" role="group" aria-label="难度选择">
+              <button class="diff-btn" data-difficulty="easy" type="button">简单</button>
+              <button class="diff-btn is-selected" data-difficulty="normal" type="button">普通</button>
+              <button class="diff-btn" data-difficulty="hard" type="button">困难</button>
+              <button class="diff-btn" data-difficulty="insane" type="button">极速</button>
+            </div>
+          </div>
+
+          <button class="btn btn--primary btn--block" id="menuStartBtn" type="button">▶ 开始游戏</button>
+        </div>
+      </div>
+
+      <!-- 暂停浮层 -->
+      <div class="overlay overlay--pause" id="pauseOverlay">
+        <div class="panel panel--compact">
+          <h2 class="panel__title">已暂停</h2>
+          <p class="panel__subtitle">按 <kbd>空格</kbd> 或点击下方按钮继续</p>
+          <button class="btn btn--primary btn--block" id="resumeBtn" type="button">▶ 继续游戏</button>
+        </div>
+      </div>
+
+      <!-- 游戏结束浮层 -->
+      <div class="overlay overlay--over" id="gameOverOverlay">
+        <div class="panel panel--compact">
+          <h2 class="panel__title panel__title--glitch" data-text="GAME OVER">GAME OVER</h2>
+          <p class="record-banner" id="recordBanner" hidden>🏆 新纪录！</p>
+          <div class="result">
+            <div class="result__item">
+              <span class="result__label">本局得分</span>
+              <span class="result__value" id="finalScore">0</span>
+            </div>
+            <div class="result__item">
+              <span class="result__label">历史最高</span>
+              <span class="result__value hl-magenta" id="finalHigh">0</span>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn--primary" id="playAgainBtn" type="button">↻ 再来一局</button>
+            <button class="btn btn--ghost" id="backToMenuBtn" type="button">返回菜单</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 控制条 -->
+    <section class="controls" aria-label="游戏控制">
+      <button class="btn btn--control" id="startPauseBtn" type="button">▶ 开始</button>
+      <button class="btn btn--control" id="restartBtn" type="button">↻ 重开</button>
+      <button class="btn btn--toggle is-on" id="soundBtn" type="button" aria-pressed="true" title="音效开关">
+        <span class="btn__icon">🔊</span><span class="btn__label">音效</span>
+      </button>
+    </section>
+
+    <!-- 移动端方向键 -->
+    <section class="dpad" id="dpad" aria-label="方向控制">
+      <button class="dpad__btn dpad__btn--up" data-dir="up" type="button" aria-label="上">▲</button>
+      <button class="dpad__btn dpad__btn--left" data-dir="left" type="button" aria-label="左">◀</button>
+      <button class="dpad__btn dpad__btn--right" data-dir="right" type="button" aria-label="右">▶</button>
+      <button class="dpad__btn dpad__btn--down" data-dir="down" type="button" aria-label="下">▼</button>
+    </section>
+
+    <footer class="footer">
+      <span>HTML5 Canvas · 原生 JavaScript · 最高分自动保存于本地</span>
+    </footer>
+  </main>
+
+  <!-- 免构建经典脚本：无 ES Modules，可直接双击 index.html（file://）运行 -->
+  <script src="./src/snake-game.js"></script>
+</body>
+</html>
